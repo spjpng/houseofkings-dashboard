@@ -1,0 +1,873 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Chair — Barbershop Manager</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Playfair+Display:wght@700;900&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --ink: #1a1410;
+  --paper: #f5f0e8;
+  --cream: #ede7d9;
+  --rust: #c04a1e;
+  --rust-light: #f0d8cf;
+  --gold: #b8922a;
+  --gold-light: #f0e4c0;
+  --sage: #3d5c4a;
+  --sage-light: #d4e4db;
+  --muted: #7a6e62;
+  --border: #c8bfb0;
+  --red: #c0392b;
+  --green: #2d6a4f;
+  --surface: #faf7f2;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: 'DM Sans', sans-serif;
+  background: var(--paper);
+  color: var(--ink);
+  min-height: 100vh;
+}
+.header {
+  background: var(--ink);
+  color: var(--paper);
+  padding: 1.5rem 2rem;
+  display: flex;
+  align-items: baseline;
+  gap: 1rem;
+  border-bottom: 3px solid var(--rust);
+}
+.header h1 {
+  font-family: 'Playfair Display', serif;
+  font-size: 2rem;
+  font-weight: 900;
+  letter-spacing: -0.02em;
+}
+.header span {
+  font-family: 'DM Mono', monospace;
+  font-size: 11px;
+  color: var(--muted);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+.nav {
+  background: var(--ink);
+  padding: 0 2rem;
+  display: flex;
+  gap: 0;
+  border-bottom: 1px solid #2a2520;
+}
+.nav-btn {
+  font-family: 'DM Mono', monospace;
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #8a7e72;
+  background: none;
+  border: none;
+  border-bottom: 2px solid transparent;
+  padding: 0.85rem 1.25rem;
+  cursor: pointer;
+  transition: color 0.15s, border-color 0.15s;
+}
+.nav-btn:hover { color: var(--paper); }
+.nav-btn.active { color: var(--paper); border-bottom-color: var(--rust); }
+.content { padding: 2rem; max-width: 1100px; }
+
+/* ---- PANELS ---- */
+.panel { display: none; }
+.panel.active { display: block; }
+
+/* ---- ROSTER ---- */
+.roster-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 1.5rem; }
+.roster-header h2 { font-family: 'Playfair Display', serif; font-size: 1.5rem; font-weight: 700; }
+.btn-primary {
+  background: var(--rust);
+  color: white;
+  border: none;
+  padding: 0.6rem 1.25rem;
+  font-family: 'DM Mono', monospace;
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  cursor: pointer;
+  border-radius: 2px;
+  transition: background 0.15s;
+}
+.btn-primary:hover { background: #a03a12; }
+.btn-sm {
+  padding: 0.35rem 0.75rem;
+  font-size: 10px;
+}
+.barber-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 1rem;
+}
+.barber-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  padding: 1.25rem;
+  position: relative;
+  transition: box-shadow 0.15s;
+}
+.barber-card:hover { box-shadow: 3px 3px 0 var(--border); }
+.barber-card .status-dot {
+  width: 8px; height: 8px; border-radius: 50%;
+  background: var(--green);
+  display: inline-block;
+  margin-right: 6px;
+}
+.barber-card .status-dot.inactive { background: var(--muted); }
+.barber-name {
+  font-family: 'Playfair Display', serif;
+  font-size: 1.2rem;
+  font-weight: 700;
+  margin-bottom: 0.25rem;
+}
+.barber-meta {
+  font-family: 'DM Mono', monospace;
+  font-size: 11px;
+  color: var(--muted);
+  margin-bottom: 0.75rem;
+  letter-spacing: 0.05em;
+}
+.barber-notes {
+  font-size: 13px;
+  color: var(--muted);
+  line-height: 1.5;
+  font-style: italic;
+  border-top: 1px solid var(--border);
+  padding-top: 0.75rem;
+  margin-top: 0.75rem;
+  min-height: 36px;
+}
+.card-actions { display: flex; gap: 6px; margin-top: 1rem; }
+.btn-ghost {
+  background: none;
+  border: 1px solid var(--border);
+  color: var(--muted);
+  padding: 0.3rem 0.7rem;
+  font-family: 'DM Mono', monospace;
+  font-size: 10px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  cursor: pointer;
+  border-radius: 2px;
+  transition: all 0.12s;
+}
+.btn-ghost:hover { border-color: var(--rust); color: var(--rust); }
+.btn-danger { border-color: #e0c8c4; color: #b05040; }
+.btn-danger:hover { border-color: var(--red); color: var(--red); background: none; }
+.tag {
+  display: inline-block;
+  font-family: 'DM Mono', monospace;
+  font-size: 10px;
+  letter-spacing: 0.06em;
+  padding: 2px 8px;
+  border-radius: 2px;
+  text-transform: uppercase;
+}
+.tag-paying { background: var(--gold-light); color: var(--gold); }
+.tag-commission { background: var(--sage-light); color: var(--sage); }
+.tag-apprentice { background: var(--cream); color: var(--muted); }
+
+/* ---- RENT TRACKER ---- */
+.rent-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 1.5rem; }
+.rent-header h2 { font-family: 'Playfair Display', serif; font-size: 1.5rem; font-weight: 700; }
+.week-selector {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-family: 'DM Mono', monospace;
+  font-size: 12px;
+}
+.week-selector button {
+  background: none;
+  border: 1px solid var(--border);
+  width: 28px; height: 28px;
+  cursor: pointer;
+  border-radius: 2px;
+  font-size: 14px;
+  display: flex; align-items: center; justify-content: center;
+  transition: border-color 0.12s;
+}
+.week-selector button:hover { border-color: var(--rust); }
+.rent-summary {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+.stat-box {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  padding: 1rem 1.25rem;
+}
+.stat-label { font-family: 'DM Mono', monospace; font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); margin-bottom: 0.4rem; }
+.stat-value { font-family: 'Playfair Display', serif; font-size: 1.8rem; font-weight: 700; }
+.stat-value.good { color: var(--green); }
+.stat-value.warn { color: var(--gold); }
+.stat-value.bad { color: var(--red); }
+.rent-table { width: 100%; border-collapse: collapse; }
+.rent-table th {
+  font-family: 'DM Mono', monospace;
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--muted);
+  text-align: left;
+  padding: 0.6rem 1rem;
+  border-bottom: 2px solid var(--ink);
+}
+.rent-table td {
+  padding: 1rem;
+  border-bottom: 1px solid var(--border);
+  font-size: 14px;
+  vertical-align: middle;
+}
+.rent-table tr:last-child td { border-bottom: none; }
+.rent-table tbody tr { background: var(--surface); transition: background 0.1s; }
+.rent-table tbody tr:hover { background: var(--cream); }
+.rent-table .name-cell { font-family: 'Playfair Display', serif; font-size: 1rem; font-weight: 700; }
+.paid-toggle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  width: fit-content;
+}
+.toggle-track {
+  width: 40px; height: 22px;
+  border-radius: 11px;
+  background: var(--border);
+  position: relative;
+  transition: background 0.2s;
+  flex-shrink: 0;
+}
+.toggle-track.on { background: var(--green); }
+.toggle-knob {
+  width: 16px; height: 16px;
+  border-radius: 50%;
+  background: white;
+  position: absolute;
+  top: 3px; left: 3px;
+  transition: transform 0.2s;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.2);
+}
+.toggle-track.on .toggle-knob { transform: translateX(18px); }
+.paid-label { font-family: 'DM Mono', monospace; font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; }
+.overdue-badge {
+  font-family: 'DM Mono', monospace;
+  font-size: 10px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  background: #fde8e6;
+  color: var(--red);
+  padding: 3px 8px;
+  border-radius: 2px;
+}
+
+/* ---- PROFILES ---- */
+.profile-layout { display: grid; grid-template-columns: 240px 1fr; gap: 1.5rem; min-height: 400px; }
+.profile-list { border: 1px solid var(--border); border-radius: 3px; overflow: hidden; background: var(--surface); }
+.profile-list-item {
+  padding: 0.9rem 1rem;
+  border-bottom: 1px solid var(--border);
+  cursor: pointer;
+  transition: background 0.1s;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.profile-list-item:last-child { border-bottom: none; }
+.profile-list-item:hover { background: var(--cream); }
+.profile-list-item.selected { background: var(--ink); color: var(--paper); }
+.profile-list-item.selected .profile-meta { color: #8a7e72; }
+.pli-name { font-family: 'DM Sans', sans-serif; font-weight: 500; font-size: 14px; }
+.profile-meta { font-family: 'DM Mono', monospace; font-size: 10px; color: var(--muted); letter-spacing: 0.05em; }
+.avatar {
+  width: 34px; height: 34px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-family: 'DM Mono', monospace; font-size: 11px; font-weight: 500;
+  flex-shrink: 0;
+}
+.av-rust { background: var(--rust-light); color: var(--rust); }
+.av-gold { background: var(--gold-light); color: var(--gold); }
+.av-sage { background: var(--sage-light); color: var(--sage); }
+.av-ink { background: var(--cream); color: var(--ink); }
+.av-muted { background: var(--border); color: var(--muted); }
+.profile-detail {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  padding: 1.75rem;
+}
+.profile-detail-header { display: flex; align-items: center; gap: 1rem; margin-bottom: 1.5rem; }
+.avatar-lg { width: 56px; height: 56px; font-size: 16px; }
+.profile-detail h3 { font-family: 'Playfair Display', serif; font-size: 1.5rem; font-weight: 700; }
+.field-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem 1.5rem; }
+.field { margin-bottom: 0; }
+.field label { display: block; font-family: 'DM Mono', monospace; font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); margin-bottom: 0.35rem; }
+.field input, .field textarea, .field select {
+  width: 100%;
+  background: var(--paper);
+  border: 1px solid var(--border);
+  border-radius: 2px;
+  padding: 0.5rem 0.75rem;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 14px;
+  color: var(--ink);
+  outline: none;
+  transition: border-color 0.15s;
+}
+.field input:focus, .field textarea:focus, .field select:focus { border-color: var(--rust); }
+.field textarea { resize: vertical; min-height: 80px; line-height: 1.5; }
+.field-full { grid-column: 1 / -1; }
+.save-bar { margin-top: 1.25rem; display: flex; gap: 8px; align-items: center; }
+.save-status { font-family: 'DM Mono', monospace; font-size: 11px; color: var(--green); opacity: 0; transition: opacity 0.3s; }
+.save-status.show { opacity: 1; }
+
+/* ---- SALES ---- */
+.sales-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 1.5rem; }
+.sales-header h2 { font-family: 'Playfair Display', serif; font-size: 1.5rem; font-weight: 700; }
+.sales-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; margin-bottom: 1.5rem; }
+.weekly-total-card {
+  grid-column: 1 / -1;
+  background: var(--ink);
+  color: var(--paper);
+  border-radius: 3px;
+  padding: 1.25rem 1.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.weekly-total-card .label { font-family: 'DM Mono', monospace; font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; color: #8a7e72; }
+.weekly-total-card .amount { font-family: 'Playfair Display', serif; font-size: 2.2rem; font-weight: 900; }
+.week-range { font-family: 'DM Mono', monospace; font-size: 11px; color: #8a7e72; }
+.daily-entry {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  padding: 1.1rem 1.25rem;
+}
+.daily-entry .day-label { font-family: 'DM Mono', monospace; font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); margin-bottom: 0.5rem; }
+.daily-entry .day-name { font-family: 'Playfair Display', serif; font-size: 1rem; font-weight: 700; margin-bottom: 0.75rem; }
+.amount-input-wrap { position: relative; }
+.amount-input-wrap span { position: absolute; left: 0.75rem; top: 50%; transform: translateY(-50%); color: var(--muted); font-size: 14px; }
+.amount-input-wrap input { padding-left: 1.5rem !important; }
+.sales-log { margin-top: 1.5rem; }
+.sales-log h3 { font-family: 'DM Mono', monospace; font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); margin-bottom: 0.75rem; }
+.log-table { width: 100%; border-collapse: collapse; }
+.log-table th { font-family: 'DM Mono', monospace; font-size: 10px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); padding: 0.5rem 0.75rem; text-align: left; border-bottom: 1px solid var(--border); }
+.log-table td { padding: 0.75rem; font-size: 13px; border-bottom: 1px solid var(--border); }
+.log-table tr:last-child td { border-bottom: none; }
+.log-table .amount-col { font-family: 'DM Mono', monospace; font-size: 13px; font-weight: 500; }
+
+/* ---- MODAL ---- */
+.modal-overlay {
+  display: none;
+  position: fixed; inset: 0;
+  background: rgba(26,20,16,0.6);
+  z-index: 100;
+  align-items: center;
+  justify-content: center;
+}
+.modal-overlay.open { display: flex; }
+.modal {
+  background: var(--paper);
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  padding: 2rem;
+  width: 480px;
+  max-width: 95vw;
+  max-height: 90vh;
+  overflow-y: auto;
+}
+.modal h3 { font-family: 'Playfair Display', serif; font-size: 1.25rem; font-weight: 700; margin-bottom: 1.25rem; }
+.modal .field { margin-bottom: 1rem; }
+.modal-footer { display: flex; gap: 8px; justify-content: flex-end; margin-top: 1.5rem; }
+.btn-cancel { background: none; border: 1px solid var(--border); color: var(--muted); padding: 0.6rem 1.25rem; font-family: 'DM Mono', monospace; font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; cursor: pointer; border-radius: 2px; }
+.btn-cancel:hover { border-color: var(--muted); }
+
+.empty-state { text-align: center; padding: 3rem 1rem; color: var(--muted); font-family: 'DM Mono', monospace; font-size: 12px; letter-spacing: 0.06em; }
+
+@media (max-width: 600px) {
+  .profile-layout { grid-template-columns: 1fr; }
+  .field-grid { grid-template-columns: 1fr; }
+  .rent-summary, .sales-grid { grid-template-columns: 1fr; }
+  .weekly-total-card { grid-column: 1; }
+  .content { padding: 1rem; }
+}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>The Chair</h1>
+  <span>Barbershop Manager</span>
+</div>
+<nav class="nav">
+  <button class="nav-btn active" onclick="showPanel('roster')">Roster</button>
+  <button class="nav-btn" onclick="showPanel('rent')">Chair Rent</button>
+  <button class="nav-btn" onclick="showPanel('profiles')">Profiles</button>
+  <button class="nav-btn" onclick="showPanel('sales')">Sales</button>
+</nav>
+
+<div class="content">
+
+  <!-- ROSTER -->
+  <div id="panel-roster" class="panel active">
+    <div class="roster-header">
+      <h2>Shop Roster</h2>
+      <button class="btn-primary" onclick="openAddBarber()">+ Add Barber</button>
+    </div>
+    <div class="barber-grid" id="barber-grid"></div>
+  </div>
+
+  <!-- RENT TRACKER -->
+  <div id="panel-rent" class="panel">
+    <div class="rent-header">
+      <h2>Chair Rent</h2>
+      <div class="week-selector">
+        <button onclick="changeWeek(-1)">&#8249;</button>
+        <span id="week-label"></span>
+        <button onclick="changeWeek(1)">&#8250;</button>
+      </div>
+    </div>
+    <div class="rent-summary">
+      <div class="stat-box"><div class="stat-label">Collected</div><div class="stat-value good" id="rent-collected">$0</div></div>
+      <div class="stat-box"><div class="stat-label">Outstanding</div><div class="stat-value bad" id="rent-outstanding">$0</div></div>
+      <div class="stat-box"><div class="stat-label">Total Expected</div><div class="stat-value" id="rent-total">$0</div></div>
+    </div>
+    <table class="rent-table">
+      <thead><tr>
+        <th>Barber</th>
+        <th>Chair Rate</th>
+        <th>Status</th>
+        <th>Action</th>
+      </tr></thead>
+      <tbody id="rent-tbody"></tbody>
+    </table>
+  </div>
+
+  <!-- PROFILES -->
+  <div id="panel-profiles" class="panel">
+    <div class="roster-header">
+      <h2>Barber Profiles</h2>
+    </div>
+    <div class="profile-layout">
+      <div class="profile-list" id="profile-list"></div>
+      <div class="profile-detail" id="profile-detail"><div class="empty-state">Select a barber to view profile</div></div>
+    </div>
+  </div>
+
+  <!-- SALES -->
+  <div id="panel-sales" class="panel">
+    <div class="sales-header">
+      <h2>Sales Summary</h2>
+      <div class="week-selector">
+        <button onclick="changeSalesWeek(-1)">&#8249;</button>
+        <span id="sales-week-label"></span>
+        <button onclick="changeSalesWeek(1)">&#8250;</button>
+      </div>
+    </div>
+    <div class="sales-grid">
+      <div class="weekly-total-card">
+        <div><div class="label">Week Total</div><div class="amount" id="week-total-amount">$0.00</div></div>
+        <div class="week-range" id="sales-week-range"></div>
+      </div>
+    </div>
+    <div id="daily-entries" class="sales-grid" style="grid-template-columns: repeat(auto-fill, minmax(200px,1fr));"></div>
+    <div style="display:flex; gap:8px; margin-top:1rem; align-items:center;">
+      <button class="btn-primary" onclick="saveDailySales()">Save Week</button>
+      <span id="sales-save-status" class="save-status"></span>
+    </div>
+    <div class="sales-log">
+      <h3>Recent Weeks</h3>
+      <table class="log-table">
+        <thead><tr><th>Week of</th><th>Mon</th><th>Tue</th><th>Wed</th><th>Thu</th><th>Fri</th><th>Sat</th><th>Sun</th><th>Total</th></tr></thead>
+        <tbody id="sales-log-tbody"></tbody>
+      </table>
+    </div>
+  </div>
+
+</div>
+
+<!-- ADD BARBER MODAL -->
+<div class="modal-overlay" id="add-modal">
+  <div class="modal">
+    <h3>Add New Barber</h3>
+    <div class="field"><label>Full Name *</label><input id="new-name" placeholder="e.g. Marcus Williams"></div>
+    <div class="field"><label>Phone</label><input id="new-phone" placeholder="(555) 000-0000"></div>
+    <div class="field"><label>Email</label><input id="new-email" placeholder="barber@email.com"></div>
+    <div class="field"><label>Start Date</label><input id="new-start" type="date"></div>
+    <div class="field"><label>Chair Rate ($/week)</label><input id="new-rate" type="number" placeholder="150" min="0"></div>
+    <div class="field"><label>Type</label>
+      <select id="new-type">
+        <option value="paying">Chair Rental (Paying)</option>
+        <option value="commission">Commission Barber</option>
+        <option value="apprentice">Apprentice</option>
+      </select>
+    </div>
+    <div class="field"><label>Contract Notes</label><textarea id="new-contract" placeholder="Booth rental agreement details, commission splits, etc."></textarea></div>
+    <div class="field"><label>Notes</label><textarea id="new-notes" placeholder="Any notes about this barber..."></textarea></div>
+    <div class="modal-footer">
+      <button class="btn-cancel" onclick="closeModal()">Cancel</button>
+      <button class="btn-primary" onclick="addBarber()">Add to Roster</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const DAYS = ['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];
+const AVCOLORS = ['av-rust','av-gold','av-sage','av-ink','av-muted'];
+
+let state = {
+  barbers: [],
+  rent: {},
+  sales: {},
+  currentRentWeek: getWeekKey(new Date()),
+  currentSalesWeek: getWeekKey(new Date()),
+  selectedBarber: null
+};
+
+function load() {
+  try {
+    const s = localStorage.getItem('thechair_state');
+    if (s) state = {...state, ...JSON.parse(s)};
+  } catch(e) {}
+  if (!state.barbers.length) {
+    state.barbers = [
+      {id:1, name:'Marcus Williams', phone:'(555) 201-4433', email:'marcus@email.com', start:'2023-03-15', rate:175, type:'paying', contract:'Standard booth rental. $175/week due Monday.', notes:'Senior barber. Opens Mon-Sat.', color:'av-rust'},
+      {id:2, name:'DeShawn Cole', phone:'(555) 887-6621', email:'deshawn@email.com', start:'2023-07-01', rate:150, type:'paying', contract:'$150/week booth rental.', notes:'Specializes in fades and lineups.', color:'av-gold'},
+      {id:3, name:'Tyrell James', phone:'(555) 334-9900', email:'', start:'2024-01-10', rate:125, type:'paying', contract:'Reduced rate — new barber agreement.', notes:'Building clientele. Great with kids.', color:'av-sage'},
+      {id:4, name:'Antoine Reed', phone:'(555) 776-2210', email:'areed@email.com', start:'2022-11-01', rate:200, type:'paying', contract:'Premium chair, corner spot. $200/week.', notes:'Busiest barber. VIP clients only on Sundays.', color:'av-ink'},
+    ];
+  }
+  save();
+}
+
+function save() {
+  try { localStorage.setItem('thechair_state', JSON.stringify(state)); } catch(e) {}
+}
+
+function getWeekKey(date) {
+  const d = new Date(date);
+  const day = d.getDay();
+  const diff = (day === 0 ? -6 : 1) - day;
+  d.setDate(d.getDate() + diff);
+  return d.toISOString().slice(0,10);
+}
+
+function weekLabel(key) {
+  const d = new Date(key + 'T12:00:00');
+  const end = new Date(d); end.setDate(end.getDate() + 6);
+  const fmt = dt => dt.toLocaleDateString('en-US',{month:'short',day:'numeric'});
+  return `${fmt(d)} – ${fmt(end)}`;
+}
+
+function offsetWeek(key, n) {
+  const d = new Date(key + 'T12:00:00');
+  d.setDate(d.getDate() + n * 7);
+  return getWeekKey(d);
+}
+
+function initials(name) {
+  return name.split(' ').map(p=>p[0]).join('').toUpperCase().slice(0,2);
+}
+
+function showPanel(name) {
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('panel-' + name).classList.add('active');
+  event.target.classList.add('active');
+  if (name === 'roster') renderRoster();
+  if (name === 'rent') renderRent();
+  if (name === 'profiles') renderProfiles();
+  if (name === 'sales') renderSales();
+}
+
+// ---- ROSTER ----
+function renderRoster() {
+  const grid = document.getElementById('barber-grid');
+  if (!state.barbers.length) { grid.innerHTML = '<div class="empty-state">No barbers yet — add one!</div>'; return; }
+  grid.innerHTML = state.barbers.map(b => `
+    <div class="barber-card">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:0.5rem;">
+        <div style="display:flex;align-items:center;gap:8px;">
+          <div class="avatar ${b.color||'av-ink'}">${initials(b.name)}</div>
+          <div>
+            <div class="barber-name">${b.name}</div>
+            <div class="barber-meta"><span class="status-dot"></span>Active · Since ${b.start ? new Date(b.start+'T12:00:00').getFullYear() : '—'}</div>
+          </div>
+        </div>
+        <span class="tag tag-${b.type}">${b.type}</span>
+      </div>
+      ${b.type==='paying'?`<div style="font-family:'DM Mono',monospace;font-size:11px;color:var(--gold);margin-bottom:0.25rem;">$${b.rate}/wk</div>`:''}
+      <div class="barber-notes">${b.notes || '<span style="opacity:0.5">No notes</span>'}</div>
+      <div class="card-actions">
+        <button class="btn-ghost btn-sm" onclick="editBarberProfile(${b.id})">Edit</button>
+        <button class="btn-ghost btn-sm btn-danger" onclick="removeBarber(${b.id})">Remove</button>
+      </div>
+    </div>
+  `).join('');
+}
+
+function openAddBarber() {
+  document.getElementById('new-name').value = '';
+  document.getElementById('new-phone').value = '';
+  document.getElementById('new-email').value = '';
+  document.getElementById('new-start').value = new Date().toISOString().slice(0,10);
+  document.getElementById('new-rate').value = '';
+  document.getElementById('new-type').value = 'paying';
+  document.getElementById('new-contract').value = '';
+  document.getElementById('new-notes').value = '';
+  document.getElementById('add-modal').classList.add('open');
+}
+function closeModal() { document.getElementById('add-modal').classList.remove('open'); }
+
+function addBarber() {
+  const name = document.getElementById('new-name').value.trim();
+  if (!name) { alert('Name is required.'); return; }
+  const colors = AVCOLORS;
+  const id = Date.now();
+  state.barbers.push({
+    id, name,
+    phone: document.getElementById('new-phone').value,
+    email: document.getElementById('new-email').value,
+    start: document.getElementById('new-start').value,
+    rate: parseFloat(document.getElementById('new-rate').value) || 0,
+    type: document.getElementById('new-type').value,
+    contract: document.getElementById('new-contract').value,
+    notes: document.getElementById('new-notes').value,
+    color: colors[state.barbers.length % colors.length]
+  });
+  save(); closeModal(); renderRoster();
+}
+
+function removeBarber(id) {
+  if (!confirm('Remove this barber from the roster?')) return;
+  state.barbers = state.barbers.filter(b => b.id !== id);
+  save(); renderRoster();
+}
+
+function editBarberProfile(id) {
+  showPanel('profiles');
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('.nav-btn')[2].classList.add('active');
+  renderProfiles(id);
+}
+
+// ---- RENT ----
+function changeWeek(n) {
+  state.currentRentWeek = offsetWeek(state.currentRentWeek, n);
+  save(); renderRent();
+}
+
+function renderRent() {
+  const wk = state.currentRentWeek;
+  document.getElementById('week-label').textContent = weekLabel(wk);
+  const paying = state.barbers.filter(b => b.type === 'paying');
+  const rentData = state.rent[wk] || {};
+  let collected = 0, outstanding = 0, total = 0;
+  paying.forEach(b => {
+    const r = b.rate || 0;
+    total += r;
+    if (rentData[b.id]) collected += r;
+    else outstanding += r;
+  });
+  document.getElementById('rent-collected').textContent = '$' + collected;
+  document.getElementById('rent-outstanding').textContent = '$' + outstanding;
+  document.getElementById('rent-total').textContent = '$' + total;
+
+  const tbody = document.getElementById('rent-tbody');
+  if (!paying.length) { tbody.innerHTML = '<tr><td colspan="4" style="text-align:center;color:var(--muted);font-size:13px;padding:2rem">No paying barbers on roster</td></tr>'; return; }
+
+  tbody.innerHTML = paying.map(b => {
+    const paid = !!rentData[b.id];
+    const isCurrentWeek = wk === getWeekKey(new Date());
+    const isPast = wk < getWeekKey(new Date());
+    return `
+    <tr>
+      <td><div style="display:flex;align-items:center;gap:10px;">
+        <div class="avatar ${b.color||'av-ink'}" style="width:30px;height:30px;font-size:10px;">${initials(b.name)}</div>
+        <div class="name-cell">${b.name}</div>
+      </div></td>
+      <td><span style="font-family:'DM Mono',monospace;font-size:13px;">$${b.rate}/wk</span></td>
+      <td>${paid ? '<span style="font-family:\'DM Mono\',monospace;font-size:11px;color:var(--green);letter-spacing:0.06em;text-transform:uppercase;">✓ Paid</span>' : (isPast ? '<span class="overdue-badge">Overdue</span>' : '<span style="font-family:\'DM Mono\',monospace;font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:0.06em;">Pending</span>')}</td>
+      <td><label class="paid-toggle" onclick="toggleRent('${wk}',${b.id})">
+        <div class="toggle-track ${paid?'on':''}"><div class="toggle-knob"></div></div>
+        <span class="paid-label" style="color:${paid?'var(--green)':'var(--muted)'}">${paid?'Paid':'Mark Paid'}</span>
+      </label></td>
+    </tr>`;
+  }).join('');
+}
+
+function toggleRent(wk, barberId) {
+  if (!state.rent[wk]) state.rent[wk] = {};
+  state.rent[wk][barberId] = !state.rent[wk][barberId];
+  save(); renderRent();
+}
+
+// ---- PROFILES ----
+let selectedProfileId = null;
+
+function renderProfiles(selectId) {
+  const list = document.getElementById('profile-list');
+  if (!state.barbers.length) { list.innerHTML = '<div class="empty-state">No barbers yet</div>'; return; }
+  if (selectId) selectedProfileId = selectId;
+  if (!selectedProfileId && state.barbers.length) selectedProfileId = state.barbers[0].id;
+
+  list.innerHTML = state.barbers.map(b => `
+    <div class="profile-list-item ${b.id === selectedProfileId ? 'selected' : ''}" onclick="selectProfile(${b.id})">
+      <div class="avatar ${b.color||'av-ink'}" style="width:30px;height:30px;font-size:10px;">${initials(b.name)}</div>
+      <div>
+        <div class="pli-name">${b.name}</div>
+        <div class="profile-meta">${b.type} · ${b.type==='paying'?'$'+b.rate+'/wk':'—'}</div>
+      </div>
+    </div>
+  `).join('');
+  renderProfileDetail();
+}
+
+function selectProfile(id) { selectedProfileId = id; renderProfiles(); }
+
+function renderProfileDetail() {
+  const detail = document.getElementById('profile-detail');
+  const b = state.barbers.find(b => b.id === selectedProfileId);
+  if (!b) { detail.innerHTML = '<div class="empty-state">Select a barber</div>'; return; }
+  detail.innerHTML = `
+    <div class="profile-detail-header">
+      <div class="avatar avatar-lg ${b.color||'av-ink'}">${initials(b.name)}</div>
+      <div>
+        <h3>${b.name}</h3>
+        <span class="tag tag-${b.type}">${b.type}</span>
+      </div>
+    </div>
+    <div class="field-grid">
+      <div class="field"><label>Full Name</label><input id="pf-name" value="${b.name||''}"></div>
+      <div class="field"><label>Phone</label><input id="pf-phone" value="${b.phone||''}"></div>
+      <div class="field"><label>Email</label><input id="pf-email" value="${b.email||''}"></div>
+      <div class="field"><label>Start Date</label><input id="pf-start" type="date" value="${b.start||''}"></div>
+      <div class="field"><label>Chair Rate ($/week)</label><input id="pf-rate" type="number" value="${b.rate||''}"></div>
+      <div class="field"><label>Type</label>
+        <select id="pf-type">
+          <option value="paying" ${b.type==='paying'?'selected':''}>Chair Rental (Paying)</option>
+          <option value="commission" ${b.type==='commission'?'selected':''}>Commission Barber</option>
+          <option value="apprentice" ${b.type==='apprentice'?'selected':''}>Apprentice</option>
+        </select>
+      </div>
+      <div class="field field-full"><label>Contract Notes</label><textarea id="pf-contract">${b.contract||''}</textarea></div>
+      <div class="field field-full"><label>Notes</label><textarea id="pf-notes">${b.notes||''}</textarea></div>
+    </div>
+    <div class="save-bar">
+      <button class="btn-primary" onclick="saveProfile(${b.id})">Save Changes</button>
+      <span class="save-status" id="profile-save-status">Saved ✓</span>
+    </div>
+  `;
+}
+
+function saveProfile(id) {
+  const b = state.barbers.find(b => b.id === id);
+  if (!b) return;
+  b.name = document.getElementById('pf-name').value;
+  b.phone = document.getElementById('pf-phone').value;
+  b.email = document.getElementById('pf-email').value;
+  b.start = document.getElementById('pf-start').value;
+  b.rate = parseFloat(document.getElementById('pf-rate').value) || 0;
+  b.type = document.getElementById('pf-type').value;
+  b.contract = document.getElementById('pf-contract').value;
+  b.notes = document.getElementById('pf-notes').value;
+  save();
+  const s = document.getElementById('profile-save-status');
+  s.classList.add('show');
+  setTimeout(() => s.classList.remove('show'), 2000);
+  renderProfiles();
+}
+
+// ---- SALES ----
+function changeSalesWeek(n) {
+  state.currentSalesWeek = offsetWeek(state.currentSalesWeek, n);
+  save(); renderSales();
+}
+
+function renderSales() {
+  const wk = state.currentSalesWeek;
+  document.getElementById('sales-week-label').textContent = weekLabel(wk);
+  const d = new Date(wk + 'T12:00:00');
+  const end = new Date(d); end.setDate(end.getDate() + 6);
+  const fmt = dt => dt.toLocaleDateString('en-US',{month:'short',day:'numeric'});
+  document.getElementById('sales-week-range').textContent = `${fmt(d)} – ${fmt(end)}`;
+
+  const salesData = state.sales[wk] || {};
+  let weekTotal = 0;
+  DAYS.forEach(day => { weekTotal += parseFloat(salesData[day] || 0); });
+  document.getElementById('week-total-amount').textContent = '$' + weekTotal.toFixed(2);
+
+  const container = document.getElementById('daily-entries');
+  container.innerHTML = DAYS.map(day => `
+    <div class="daily-entry">
+      <div class="day-label">Day ${DAYS.indexOf(day)+1}</div>
+      <div class="day-name">${day}</div>
+      <div class="amount-input-wrap">
+        <span>$</span>
+        <input type="number" step="0.01" min="0" id="sales-${day}" value="${salesData[day]||''}" placeholder="0.00" oninput="updateWeekTotal()">
+      </div>
+    </div>
+  `).join('');
+
+  renderSalesLog();
+}
+
+function updateWeekTotal() {
+  let total = 0;
+  DAYS.forEach(day => {
+    const v = parseFloat(document.getElementById('sales-'+day)?.value || 0);
+    total += v;
+  });
+  document.getElementById('week-total-amount').textContent = '$' + total.toFixed(2);
+}
+
+function saveDailySales() {
+  const wk = state.currentSalesWeek;
+  if (!state.sales[wk]) state.sales[wk] = {};
+  DAYS.forEach(day => {
+    const v = document.getElementById('sales-'+day)?.value;
+    state.sales[wk][day] = v ? parseFloat(v) : 0;
+  });
+  save();
+  const s = document.getElementById('sales-save-status');
+  s.classList.add('show');
+  setTimeout(() => s.classList.remove('show'), 2000);
+  renderSalesLog();
+}
+
+function renderSalesLog() {
+  const tbody = document.getElementById('sales-log-tbody');
+  const weeks = Object.keys(state.sales).sort().reverse().slice(0, 8);
+  if (!weeks.length) { tbody.innerHTML = '<tr><td colspan="9" style="text-align:center;color:var(--muted);font-size:13px;padding:1.5rem">No sales recorded yet</td></tr>'; return; }
+  tbody.innerHTML = weeks.map(wk => {
+    const data = state.sales[wk] || {};
+    const totals = DAYS.map(d => parseFloat(data[d]||0));
+    const total = totals.reduce((a,b)=>a+b,0);
+    const isCurrentWk = wk === state.currentSalesWeek;
+    return `<tr style="${isCurrentWk?'background:var(--cream)':''}">
+      <td style="font-family:'DM Mono',monospace;font-size:11px;white-space:nowrap;">${weekLabel(wk)}</td>
+      ${totals.map(v=>`<td style="font-family:'DM Mono',monospace;font-size:12px;color:${v>0?'var(--ink)':'var(--muted)'};">${v>0?'$'+v.toFixed(0):'—'}</td>`).join('')}
+      <td class="amount-col">$${total.toFixed(2)}</td>
+    </tr>`;
+  }).join('');
+}
+
+// Init
+load();
+renderRoster();
+document.getElementById('week-label').textContent = weekLabel(state.currentRentWeek);
+document.getElementById('sales-week-label').textContent = weekLabel(state.currentSalesWeek);
+</script>
+</body>
+</html>
